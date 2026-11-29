@@ -222,7 +222,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // than one after the other. It runs even on a request the gates below turn
   // away, which is harmless: freeing lapsed holds is maintenance that wants
   // doing either way, and it writes nothing when nothing has expired.
-  const [settings] = await Promise.all([getStoreSettings(), releaseExpiredReservations()]);
+  const [settings, released] = await Promise.all([
+    getStoreSettings(),
+    releaseExpiredReservations(),
+  ]);
+  // Freed numbers change the shop's "N left", and the shop pages only refresh
+  // on their own once a day, so tell them now rather than on the next sale.
+  if (released > 0) catalogueChanged();
   if (!isShopOpenFor(settings)) {
     return NextResponse.json({ error: "The shop isn't open yet." }, { status: 503 });
   }
@@ -322,6 +328,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // existed — release it immediately rather than waiting for
     // `releaseExpiredReservations` to catch it up to 30 minutes later.
     await releaseOrder({ orderId: pending.orderId }, "cancelled");
+    catalogueChanged();
     return NextResponse.json(
       { error: "Couldn't reach Stripe. Please try again." },
       { status: 502 },
@@ -330,6 +337,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   if (!session.url) {
     await releaseOrder({ orderId: pending.orderId }, "cancelled");
+    catalogueChanged();
     return NextResponse.json(
       { error: "Couldn't reach Stripe. Please try again." },
       { status: 502 },
