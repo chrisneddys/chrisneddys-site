@@ -1,0 +1,27 @@
+name: Order Links
+
+# Every morning (7 AM Los Angeles in winter, 8 AM in summer), open every Otter
+# link the site sends customers to: the three stores' ORDER links and the
+# Hollywood item links. A failed run means a link is dead; GitHub emails the
+# repository's watchers. The weekly workflow keeps running the same check too.
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  order-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The checker reads the TypeScript sources as text and needs no install.
+      - name: Check order links
+        run: node scripts/check-order-links.mjs
