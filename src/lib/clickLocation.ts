@@ -8,8 +8,7 @@ import { slugFor } from "@/lib/locationSlug";
  * so one store is one row in a report.
  *
  * The link itself is the most reliable witness. Every Otter storefront URL
- * carries its store's ID (`/s/{brand}/{address}/{storeId}/…`, or Glendale's
- * `/brand/{id}`), and each open
+ * carries its store's ID (`/s/{brand}/{address}/{storeId}/…`), and each open
  * store has its own phone number, so an ORDER or CALL link says where it goes
  * whichever button, picker or page it sits in — including buttons added later
  * that nobody remembers to label. A `data-location` declared on an ancestor is
@@ -25,7 +24,6 @@ export function otterStoreId(url: URL): string | undefined {
   if (url.hostname !== "order.tryotter.com") return undefined;
   const parts = url.pathname.split("/");
   if (parts[1] === "s" && parts[4]) return parts[4];
-  if (parts[1] === "brand" && parts[2]) return parts[2];
   return undefined;
 }
 

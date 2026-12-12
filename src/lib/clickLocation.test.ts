@@ -12,7 +12,6 @@ describe("clickLocation", () => {
   it("reads the store from an Otter storefront link, whatever the button declares", () => {
     expect(clickLocation(orderUrl("hero"))).toBe("hollywood");
     expect(clickLocation(withUtm(vanNuys.orderUrl!, "header"), "hollywood")).toBe("van-nuys");
-    // Glendale's link is Otter's /brand/{id} form.
     expect(clickLocation(withUtm(glendale.orderUrl!, "dock"), "hollywood")).toBe("glendale");
   });
 

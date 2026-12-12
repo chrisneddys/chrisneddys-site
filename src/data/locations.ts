@@ -119,9 +119,11 @@ function glendale(): Location {
     showHoursFrom: GLENDALE_HOURS_FROM,
     phone: "(747) 215-6218",
     phoneTel: "+17472156218",
-    // The owner's link from Otter (2026-11-03): a /brand/ URL, not the
-    // /s/{brand}/{address}/{storeId} form the other two stores use.
-    orderUrl: "https://order.tryotter.com/brand/3b02ef30-03b0-43c8-845a-da34666e55d0",
+    // The owner's link from Otter (2026-12-12), the same /s/ storefront form
+    // as the other two stores. The /brand/ link used before it did not open
+    // the menu on a phone (#323); orderLinks.test.ts refuses that form now.
+    orderUrl:
+      "https://order.tryotter.com/s/chris-n-eddys/1360-e-colorado-st%2C-glendale%2C-ca-91205%2C-usa-glendale/701340d6-eeac-4a61-92ef-3bec103654ea?fulfillment_mode=pickup",
     lat: 34.1393,
     lng: -118.238,
     hours: [
