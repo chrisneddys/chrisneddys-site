@@ -48,6 +48,15 @@ for (const m of menuSrc.matchAll(itemRe)) {
   items.push({ otterId: m[1], name: m[2].replace(/\\"/g, '"') });
 }
 
+/**
+ * Every other store's own ORDER link: the literal `orderUrl`s in locations.ts.
+ * (Hollywood's is `brand.orderUrl`, the storefront checked above.) Van Nuys
+ * and Glendale were not checked here before, though every ORDER button for
+ * those stores goes to exactly these URLs.
+ */
+const locationsSrc = read("src/data/locations.ts");
+const storeLinks = [...locationsSrc.matchAll(/orderUrl:\s*"(https:[^"]+)"/g)].map((m) => m[1]);
+
 const deliveryUrls = [...deliverySrc.matchAll(/url:\s*"(https?:[^"]+)"/g)].map((m) => m[1]);
 
 async function check(url) {
@@ -79,6 +88,14 @@ for (const item of items) {
   const ok = status === 200;
   if (!ok) broken++;
   console.log(`  ${pad(status, 6)} ${ok ? "" : "BROKEN  "}${item.name}`);
+}
+
+console.log(`\nStore ORDER links\n`);
+for (const url of storeLinks) {
+  const status = await check(url);
+  const ok = status === 200;
+  if (!ok) broken++;
+  console.log(`  ${pad(status, 6)} ${ok ? "" : "BROKEN  "}${url}`);
 }
 
 console.log(`\nDelivery platforms\n`);
