@@ -100,7 +100,7 @@ describe("Glendale opens by itself at 6 PM Friday, Oct 30 (LA time)", () => {
     expect(after).not.toMatch(/grand opening/i);
     expect(after).toContain("- Phone: (747) 215-6218");
     expect(after).toContain(
-      "- Order online: https://order.tryotter.com/brand/3b02ef30-03b0-43c8-845a-da34666e55d0",
+      "- Order online: https://order.tryotter.com/s/chris-n-eddys/1360-e-colorado-st%2C-glendale%2C-ca-91205%2C-usa-glendale/701340d6-eeac-4a61-92ef-3bec103654ea?fulfillment_mode=pickup",
     );
     expect(after).toMatch(/Pickup orders go to the location you choose: .*Glendale/);
     const start = after.indexOf("### Glendale");

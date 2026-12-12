@@ -20,7 +20,6 @@ import { orderTargetUrl } from "@/lib/orderChoice";
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const STOREFRONT = new RegExp(`^https://order\\.tryotter\\.com/s/chris-n-eddys/[^/?#]+/${UUID}$`);
-const BRAND_PAGE = new RegExp(`^https://order\\.tryotter\\.com/brand/${UUID}$`);
 
 const withOrderUrl = locations.filter((loc) => loc.orderUrl);
 
@@ -38,10 +37,11 @@ describe("store order links", () => {
       expect(url.hostname, loc.id).toBe("order.tryotter.com");
       expect(loc.orderUrl, `${loc.id} has whitespace`).not.toMatch(/\s/);
       const path = `${url.origin}${url.pathname}`;
-      expect(
-        STOREFRONT.test(path) || BRAND_PAGE.test(path),
-        `${loc.id}: ${path} is not an Otter storefront or brand link`,
-      ).toBe(true);
+      // Only the /s/ storefront form. Glendale's /brand/{id} link loaded but
+      // never opened the menu on a phone (#323), so that form is refused.
+      expect(STOREFRONT.test(path), `${loc.id}: ${path} is not an Otter storefront link`).toBe(
+        true,
+      );
     }
   });
 
