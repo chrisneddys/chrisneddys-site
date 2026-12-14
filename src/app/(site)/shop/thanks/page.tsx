@@ -28,6 +28,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Thanks for your order",
   robots: { index: false, follow: false },
+  // Same as `shop/order/`: no inherited home-page canonical on a noindex page.
+  alternates: { canonical: null },
 };
 
 /** How many 3-second refreshes `?try=` climbs through before giving up and

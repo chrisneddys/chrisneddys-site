@@ -9,6 +9,10 @@ import { OrderLookupForm } from "./OrderLookupForm";
 export const metadata: Metadata = {
   title: "Order status",
   robots: { index: false, follow: false },
+  // Without this the page inherits the layout's canonical, the home page: a
+  // noindex page naming another URL as its canonical sends Google two
+  // opposite signals (issue #325).
+  alternates: { canonical: null },
 };
 
 /** A lookup form has nothing worth prerendering or caching per visitor —
