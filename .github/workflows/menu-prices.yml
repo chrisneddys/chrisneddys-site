@@ -1,0 +1,51 @@
+name: Menu Prices
+
+# Every three hours, read the three stores' live Otter menus. When a price has
+# changed, commit src/data/menuPrices.json to main, which deploys the site.
+# See DEPLOY.md, "Menu prices".
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      allow_jumps:
+        description: Accept big price jumps
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: menu-prices
+
+jobs:
+  menu-prices:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Node built-ins only, so no install. It fails when a price needs a
+      # person to look, after writing the prices that don't.
+      - name: Read prices from Otter
+        env:
+          ALLOW_JUMPS: ${{ inputs.allow_jumps && '--allow-jumps' || '' }}
+        run: node scripts/sync-menu-prices.mjs $ALLOW_JUMPS
+
+      - name: Publish changed prices
+        if: ${{ !cancelled() }}
+        run: |
+          if git diff --quiet -- src/data/menuPrices.json; then
+            echo "No price changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Menu: prices from Otter [skip changelog]" -- src/data/menuPrices.json
+          git pull --rebase origin main
+          git push origin HEAD:main

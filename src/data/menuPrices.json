@@ -1,0 +1,41 @@
+{
+  "updated": "2026-12-24",
+  "items": {
+    "chris-n-eddy-s-slider": 8.49,
+    "single-patty-slider": 5.85,
+    "triple-patty-slider": 9.49,
+    "grilled-cheese": 4,
+    "1-slider-and-fries": 12.49,
+    "2-sliders-and-fries": 17.49,
+    "2-triples-and-fries": 19.49,
+    "2-grilled-cheeses-and-fries": 11.69,
+    "straight-cut-fries": 4.49,
+    "cheese-fries": 5.99,
+    "loaded-fries": 6.45,
+    "side-of-yellow-chilies": 1,
+    "extra-chris-n-eddy-s-sauce": 0.75,
+    "the-quad": 11.28,
+    "the-triple-pack": 35,
+    "the-family-box": 48,
+    "the-reverse-bun": 7.92,
+    "chris-n-eddy-s-ball-cap-limited-run": 48,
+    "strawberry-shake-20-oz-cup": 4.49,
+    "chocolate-shake-20-oz-cup": 4.49,
+    "vanilla-shake-20-oz-cup": 4.49,
+    "coca-cola-20-oz-cup": 2.99,
+    "diet-coke-20-oz-cup": 2.99,
+    "coke-zero-20-oz-cup": 2.99,
+    "sprite-20-oz-cup": 2.99,
+    "orange-fanta-20-oz-cup": 2.99,
+    "hi-c-20-oz-cup": 2.99,
+    "minute-maid-20-oz-cup": 2.99,
+    "mexican-sprite-500ml": 4.2,
+    "mexican-fanta-500ml": 4.2,
+    "mexican-coke-500ml": 4.2,
+    "bottle-of-water": 2.85
+  },
+  "extras": {
+    "extra-cheese": 1,
+    "halal": 2
+  }
+}
