@@ -165,6 +165,21 @@ reads and writes that PGlite database instead of falling back to
 
 ---
 
+## Menu prices
+
+Menu prices come from Otter, never from the code. The "Menu Prices" workflow
+(`.github/workflows/menu-prices.yml`) reads all three stores' Otter menus every
+three hours. When a price changed, it commits the new
+`src/data/menu.ts` to `main`, and that commit deploys the site.
+
+- Change a price in Otter; the site follows within about three hours. To have it
+  right away, run the workflow by hand (Actions, Menu Prices, Run workflow).
+- A price more than 3x higher or lower than before is not published, and the run
+  fails so GitHub emails about it. If the price is right, run the workflow by
+  hand with "Accept big price jumps" ticked.
+- If the stores charge different prices for an item, the site shows the one most
+  stores charge and the run carries a warning.
+
 ## Payments
 
 The shop is "open" — the bag's CHECKOUT button live, `POST /api/checkout`

@@ -21,6 +21,7 @@ pnpm test            # vitest run
 pnpm format:check    # prettier --check (pre-commit hook formats staged files)
 pnpm build           # runs scripts/build-map-base.mjs + db-prepare.mjs, then next build -> .next/
 pnpm check:links     # verifies order links
+pnpm sync:prices     # writes the prices in src/data/menu.ts from Otter's live menu (also every 3 hours in CI); never edit prices by hand
 pnpm db:generate     # drizzle-kit generate -> drizzle/*.sql (commit the output)
 pnpm db:migrate      # apply pending migrations (also runs on build via db-prepare.mjs)
 pnpm db:seed         # upsert the seed catalogue

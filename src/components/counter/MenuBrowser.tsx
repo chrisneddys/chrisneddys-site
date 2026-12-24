@@ -6,10 +6,12 @@ import {
   foodMenu,
   categoryTitles,
   drinkGetsPhoto,
+  extras,
   SECTION_LEADS,
   type MenuCategoryKey,
   type WayId,
 } from "@/data/menu";
+import { shortPrice } from "@/lib/otter";
 import { MenuRow } from "./MenuRow";
 import { MenuDish } from "./MenuDish";
 import { MenuLead } from "./MenuLead";
@@ -127,8 +129,8 @@ export function MenuBrowser() {
           </nav>
 
           <p className="cne-menu-fine">
-            <span className="cne-only-phone">Extra cheese +$1, halal +$2.</span>
-            <span className="cne-only-desk">Extra cheese +$1 · halal +$2.</span>
+            <span className="cne-only-phone">{`Extra cheese +${shortPrice(extras[0].price)}, halal +${shortPrice(extras[1].price)}.`}</span>
+            <span className="cne-only-desk">{`Extra cheese +${shortPrice(extras[0].price)} · halal +${shortPrice(extras[1].price)}.`}</span>
           </p>
           <MenuPillar />
         </aside>

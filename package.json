@@ -11,6 +11,7 @@
     "knip": "knip",
     "typecheck": "tsc --noEmit",
     "check:links": "node scripts/check-order-links.mjs",
+    "sync:prices": "node scripts/sync-menu-prices.mjs",
     "perf": "node scripts/perf.mjs",
     "perf:budget": "node scripts/perf-budget.mjs",
     "images:photos": "node scripts/build-photo-cuts.mjs",

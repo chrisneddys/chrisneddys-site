@@ -116,3 +116,8 @@ export function priceString(price: number): string {
 export function formatPrice(price: number): string {
   return `$${priceString(price)}`;
 }
+
+/** The same price inside a sentence, where a round dollar drops its cents: "+$1". */
+export function shortPrice(price: number): string {
+  return Number.isInteger(price) ? `$${price}` : formatPrice(price);
+}

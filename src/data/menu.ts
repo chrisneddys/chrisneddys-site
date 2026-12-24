@@ -5,11 +5,13 @@
  * store path in `otter.ts` it produces a link that opens that exact item with
  * its add-to-cart sheet already up — see `itemOrderUrl`.
  *
- * Prices and names must match the storefront exactly. When an item is renamed
- * or recreated in Otter its UUID changes and the deep link 404s, so treat this
- * file as a mirror of Otter, never as an independent source of truth.
+ * Don't type a price here. `scripts/sync-menu-prices.mjs` writes every price in
+ * this file, and `MENU_UPDATED`, from Otter's own menu; the "Menu Prices"
+ * workflow runs it every three hours. To change a price, change it in Otter.
  *
- * Last reconciled with the storefront: 2026-09-25.
+ * Names must match the storefront exactly. When an item is renamed or recreated
+ * in Otter its UUID changes and the deep link 404s, so treat this file as a
+ * mirror of Otter, never as an independent source of truth.
  */
 
 export type MenuItem = {
@@ -33,7 +35,7 @@ export type MenuItem = {
   /** Exactly as Otter names it — the name is part of the deep link path. */
   name: string;
   desc: string;
-  /** US dollars, the pickup price on the storefront. Every location charges the same. */
+  /** US dollars, the pickup price on the storefront. Written by the price sync. */
   price: number;
   signature?: boolean;
   /** True when the item accepts the free topping modifiers (the Ways). */
@@ -51,13 +53,13 @@ export type MenuItem = {
 export type MenuCategoryKey = "sliders" | "combos" | "fries" | "secret" | "drinks";
 
 /**
- * The date this file was last reconciled against the Otter storefront.
+ * The date a price last changed, written by the price sync.
  *
  * Read by the sitemap so `lastmod` on /menu/ reflects when the prices actually
  * changed rather than when the site happened to be rebuilt, and shown on the
  * menu itself so a guest can see the prices are current.
  */
-export const MENU_UPDATED = "2026-09-25";
+export const MENU_UPDATED = "2026-12-24";
 
 export const categoryTitles: Record<MenuCategoryKey, string> = {
   sliders: "Sliders",
@@ -87,7 +89,7 @@ export const menu: Record<MenuCategoryKey, MenuItem[]> = {
       wayPhotos: { eddy: "single-patty-slider-eddy" },
       name: "Single Patty Slider",
       desc: "One smashed patty and a slice of cheese on a buttered, toasted Martin’s roll.",
-      price: 6.49,
+      price: 5.85,
       takesToppings: true,
     },
     {
@@ -173,7 +175,7 @@ export const menu: Record<MenuCategoryKey, MenuItem[]> = {
       photo: "loaded-fries",
       name: "Loaded Fries",
       desc: "Melted cheese, Chris N Eddy’s sauce and grilled onions over the fries.",
-      price: 6.99,
+      price: 6.45,
     },
     {
       id: "side-of-yellow-chilies",
@@ -181,7 +183,7 @@ export const menu: Record<MenuCategoryKey, MenuItem[]> = {
       photo: "yellow-chilies",
       name: "Side of Yellow Chilies",
       desc: "2–3 yellow chilies in a 2oz cup.",
-      price: 0.25,
+      price: 1,
     },
     {
       id: "extra-chris-n-eddy-s-sauce",
@@ -210,7 +212,7 @@ export const menu: Record<MenuCategoryKey, MenuItem[]> = {
       photo: "triple-pack-eddy",
       name: "The Triple Pack",
       desc: "Three doubles with a side of fries.",
-      price: 28.08,
+      price: 35,
       takesToppings: true,
     },
     {
@@ -219,7 +221,7 @@ export const menu: Record<MenuCategoryKey, MenuItem[]> = {
       photo: "family-box-eddy",
       name: "The Family Box",
       desc: "Four doubles with two sides of fries.",
-      price: 37.2,
+      price: 48,
       takesToppings: true,
     },
     {
@@ -289,7 +291,7 @@ export const menu: Record<MenuCategoryKey, MenuItem[]> = {
       photo: "diet-coke",
       name: "Coke Zero (20 oz cup)",
       desc: "",
-      price: 2.89,
+      price: 2.99,
     },
     {
       id: "sprite-20-oz-cup",
@@ -345,7 +347,7 @@ export const menu: Record<MenuCategoryKey, MenuItem[]> = {
       photo: "mexican-coke",
       name: "Mexican Coke 500ml",
       desc: "",
-      price: 5,
+      price: 4.2,
     },
     {
       id: "bottle-of-water",
@@ -416,7 +418,7 @@ export const toppings = [
   { id: "pickles", name: "Pickles" },
 ] as const;
 
-/** Paid modifiers, with the prices Otter charges. */
+/** Paid modifiers, with the prices Otter charges, written by the price sync too. */
 export const extras = [
   { name: "Extra Cheese", price: 1 },
   { name: "Make it Halal", price: 2 },
@@ -432,7 +434,7 @@ export const extras = [
  * a dollar at the moment of arrival.
  *
  * "The slider" means the signature two-patty slider, which is what someone
- * picturing a Chris N Eddy's slider is picturing. The $6.49 single-patty is a
+ * picturing a Chris N Eddy's slider is picturing. The single-patty is a
  * smaller thing wearing a similar name, and quoting it as the entry price
  * misdescribes what arrives in the bag.
  */
