@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@/data/brand";
 import { GLENDALE_OPENS_AT, hasPassed, locations } from "@/data/locations";
-import { SLIDER_PRICE, COMBO_FROM_PRICE, extraPrice } from "@/data/menu";
+import { SLIDER_PRICE, COMBO_FROM_PRICE, extras } from "@/data/menu";
 import { deliveryFor } from "@/data/delivery";
 import { sharedFaq, type FaqEntry } from "@/data/faq";
 import { formatPrice, shortPrice } from "@/lib/otter";
@@ -64,7 +64,7 @@ const FAQ: FaqEntry[] = [
   },
   {
     q: "Do the toppings cost extra?",
-    a: `No. Order it Chris's Way or Eddy's Way and you pay the price on the menu. Extra cheese is ${shortPrice(extraPrice("extra-cheese"))} and making it halal is ${shortPrice(extraPrice("halal"))}; nothing else is a surcharge.`,
+    a: `No. Order it Chris's Way or Eddy's Way and you pay the price on the menu. Extra cheese is ${shortPrice(extras[0].price)} and making it halal is ${shortPrice(extras[1].price)}; nothing else is a surcharge.`,
   },
   {
     q: "Do you cater?",

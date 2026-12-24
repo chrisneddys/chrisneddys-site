@@ -1,7 +1,7 @@
 name: Menu Prices
 
 # Every three hours, read the three stores' live Otter menus. When a price has
-# changed, commit src/data/menuPrices.json to main, which deploys the site.
+# changed, commit src/data/menu.ts to main, which deploys the site.
 # See DEPLOY.md, "Menu prices".
 on:
   schedule:
@@ -40,12 +40,12 @@ jobs:
       - name: Publish changed prices
         if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet -- src/data/menuPrices.json; then
+          if git diff --quiet -- src/data/menu.ts; then
             echo "No price changed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Menu: prices from Otter [skip changelog]" -- src/data/menuPrices.json
+          git commit -m "Menu: prices from Otter [skip changelog]" -- src/data/menu.ts
           git pull --rebase origin main
           git push origin HEAD:main

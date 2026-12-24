@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fills src/data/menuPrices.json from the live Otter menus of all three stores.
+ * Writes the prices in src/data/menu.ts from the live Otter menus of all three stores.
  *
  *   node scripts/sync-menu-prices.mjs                 write new prices
  *   node scripts/sync-menu-prices.mjs --check         report only
@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { nextPrices } from "../src/lib/otterPrices.ts";
 
-const PRICES = new URL("../src/data/menuPrices.json", import.meta.url);
+const MENU = new URL("../src/data/menu.ts", import.meta.url);
 const checkOnly = process.argv.includes("--check");
 const allowJumps = process.argv.includes("--allow-jumps");
 
@@ -35,20 +35,33 @@ const stores = [
   ].map(([, address, id]) => ({ store: decodeURIComponent(address).split(",")[0], id })),
 ];
 
-const rows = [
-  ...menuSrc.matchAll(
-    /\bid:\s*"([^"]+)",\s*otterId:\s*"([0-9a-f-]{36})",[\s\S]*?name:\s*"((?:[^"\\]|\\.)*)"/g,
-  ),
-].map(([, id, otterId, name]) => ({
-  group: "items",
-  id,
-  otterId,
-  name: name.replace(/\\"/g, '"'),
-}));
-rows.push(
-  { group: "extras", id: "extra-cheese", name: "Add Extra Cheese" },
-  { group: "extras", id: "halal", name: "Make it Halal" },
-);
+/** Up to and including `price: `, then the number. */
+const ITEM =
+  /(\bid:\s*"([^"]+)",\s*otterId:\s*"([0-9a-f-]{36})",[\s\S]*?\bname:\s*"((?:[^"\\]|\\.)*)"[\s\S]*?\bprice:\s*)([\d.]+)/g;
+const EXTRA = /(\{ name: "([^"]+)", price: )([\d.]+)/g;
+const UPDATED = /(MENU_UPDATED = ")([\d-]+)/;
+/** What Otter calls each extra. */
+const EXTRA_NAMES = { "Extra Cheese": "Add Extra Cheese", "Make it Halal": "Make it Halal" };
+
+/** The price list as the file states it, and how to find each row in Otter. */
+function parse(src) {
+  const old = { updated: src.match(UPDATED)[2], items: {}, extras: {} };
+  const rows = [];
+  for (const [, , id, otterId, name, price] of src.matchAll(ITEM)) {
+    old.items[id] = Number(price);
+    rows.push({ group: "items", id, otterId, name: name.replace(/\\"/g, '"') });
+  }
+  for (const [, , name, price] of src.matchAll(EXTRA)) {
+    old.extras[name] = Number(price);
+    rows.push({ group: "extras", id: name, name: EXTRA_NAMES[name] ?? name });
+  }
+  return { old, rows };
+}
+
+const { old, rows } = parse(menuSrc);
+if (rows.length !== menuSrc.match(/\bprice: [\d.]+/g).length) {
+  throw new Error("menu.ts has a price this script can't read. Fix its patterns before syncing.");
+}
 
 const QUERY = `query GetEaterMenuByStoreV2($input: EaterMenuByStoreInputV2!) {
   eaterMenuByStoreV2(input: $input) {
@@ -108,7 +121,6 @@ const menus = await Promise.all(
   stores.map(async ({ store, id }) => ({ store, items: await storeMenu(id) })),
 );
 
-const old = JSON.parse(readFileSync(PRICES, "utf8"));
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(
   new Date(),
 );
@@ -120,5 +132,16 @@ for (const d of differs) console.log(`::warning::Stores charge different prices.
 for (const m of missing) console.log(`::warning::Not on any store's Otter menu. ${m}`);
 for (const h of held) console.log(`::error::Price not updated. ${h}`);
 
-if (changes.length > 0 && !checkOnly) writeFileSync(PRICES, `${JSON.stringify(prices, null, 2)}\n`);
+if (changes.length > 0 && !checkOnly) {
+  const out = menuSrc
+    .replace(ITEM, (_, before, id) => `${before}${prices.items[id]}`)
+    .replace(EXTRA, (_, before, name) => `${before}${prices.extras[name]}`)
+    .replace(UPDATED, `$1${prices.updated}`);
+  if (JSON.stringify(parse(out).old) !== JSON.stringify(prices)) {
+    throw new Error(
+      "The rewritten menu.ts does not read back as Otter's prices. Nothing was saved.",
+    );
+  }
+  writeFileSync(MENU, out);
+}
 process.exitCode = held.length > 0 ? 1 : 0;

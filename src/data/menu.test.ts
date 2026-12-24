@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { photoFraming } from "@/data/photoFocus";
 import { menuCardSrcSet, menuPhotoCuts, menuPhotoSrcSet } from "@/lib/menuPhoto";
 import cuts from "./menuPhotoCuts.json";
-import prices from "./menuPrices.json";
 import {
   allItems,
   allPhotosFor,
@@ -19,13 +18,6 @@ import {
 } from "@/data/menu";
 
 const ballCap = allItems.find((i) => i.id === "chris-n-eddy-s-ball-cap-limited-run");
-
-describe("menuPrices.json", () => {
-  it("prices exactly the items on the menu", () => {
-    expect(Object.keys(prices.items).sort()).toEqual(allItems.map((i) => i.id).sort());
-    for (const item of allItems) expect(item.price, item.id).toBeGreaterThan(0);
-  });
-});
 
 describe("isFoodItem", () => {
   it("is false for the Ball-Cap — it's merch, not food", () => {

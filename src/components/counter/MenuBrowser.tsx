@@ -6,7 +6,7 @@ import {
   foodMenu,
   categoryTitles,
   drinkGetsPhoto,
-  extraPrice,
+  extras,
   SECTION_LEADS,
   type MenuCategoryKey,
   type WayId,
@@ -129,8 +129,8 @@ export function MenuBrowser() {
           </nav>
 
           <p className="cne-menu-fine">
-            <span className="cne-only-phone">{`Extra cheese +${shortPrice(extraPrice("extra-cheese"))}, halal +${shortPrice(extraPrice("halal"))}.`}</span>
-            <span className="cne-only-desk">{`Extra cheese +${shortPrice(extraPrice("extra-cheese"))} · halal +${shortPrice(extraPrice("halal"))}.`}</span>
+            <span className="cne-only-phone">{`Extra cheese +${shortPrice(extras[0].price)}, halal +${shortPrice(extras[1].price)}.`}</span>
+            <span className="cne-only-desk">{`Extra cheese +${shortPrice(extras[0].price)} · halal +${shortPrice(extras[1].price)}.`}</span>
           </p>
           <MenuPillar />
         </aside>

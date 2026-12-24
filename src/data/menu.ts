@@ -1,5 +1,3 @@
-import prices from "./menuPrices.json";
-
 /**
  * The live Chris N Eddy's menu, mirrored from the Otter Direct storefront.
  *
@@ -7,8 +5,8 @@ import prices from "./menuPrices.json";
  * store path in `otter.ts` it produces a link that opens that exact item with
  * its add-to-cart sheet already up — see `itemOrderUrl`.
  *
- * No price is typed here. Prices live in `menuPrices.json`, which
- * `scripts/sync-menu-prices.mjs` fills from Otter's own menu; the "Menu Prices"
+ * Don't type a price here. `scripts/sync-menu-prices.mjs` writes every price in
+ * this file, and `MENU_UPDATED`, from Otter's own menu; the "Menu Prices"
  * workflow runs it every three hours. To change a price, change it in Otter.
  *
  * Names must match the storefront exactly. When an item is renamed or recreated
@@ -37,7 +35,7 @@ export type MenuItem = {
   /** Exactly as Otter names it — the name is part of the deep link path. */
   name: string;
   desc: string;
-  /** US dollars, the pickup price on the storefront, from `menuPrices.json`. */
+  /** US dollars, the pickup price on the storefront. Written by the price sync. */
   price: number;
   signature?: boolean;
   /** True when the item accepts the free topping modifiers (the Ways). */
@@ -61,14 +59,7 @@ export type MenuCategoryKey = "sliders" | "combos" | "fries" | "secret" | "drink
  * changed rather than when the site happened to be rebuilt, and shown on the
  * menu itself so a guest can see the prices are current.
  */
-export const MENU_UPDATED: string = prices.updated;
-
-/** Throws rather than show a guest an item with no price; that fails the build. */
-function priceOf(group: "items" | "extras", id: string): number {
-  const price = (prices[group] as Record<string, number>)[id];
-  if (typeof price !== "number") throw new Error(`menuPrices.json has no price for ${group}/${id}`);
-  return price;
-}
+export const MENU_UPDATED = "2026-12-24";
 
 export const categoryTitles: Record<MenuCategoryKey, string> = {
   sliders: "Sliders",
@@ -78,7 +69,7 @@ export const categoryTitles: Record<MenuCategoryKey, string> = {
   drinks: "Drinks",
 };
 
-const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
+export const menu: Record<MenuCategoryKey, MenuItem[]> = {
   sliders: [
     {
       id: "chris-n-eddy-s-slider",
@@ -87,6 +78,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "chris-n-eddy-s-slider-eddy" },
       name: "Chris N Eddy's Slider",
       desc: "Two smashed patties, two slices of cheese, buttered and toasted Martin’s potato roll.",
+      price: 8.49,
       signature: true,
       takesToppings: true,
     },
@@ -97,6 +89,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "single-patty-slider-eddy" },
       name: "Single Patty Slider",
       desc: "One smashed patty and a slice of cheese on a buttered, toasted Martin’s roll.",
+      price: 5.85,
       takesToppings: true,
     },
     {
@@ -106,6 +99,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "triple-patty-slider-eddy" },
       name: "Triple Patty Slider",
       desc: "Three smashed patties on three slices of cheese.",
+      price: 9.49,
       takesToppings: true,
     },
     {
@@ -114,6 +108,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "grilled-cheese",
       name: "Grilled Cheese",
       desc: "Two slices of cheese in a buttered, reverse-toasted Martin’s potato bun.",
+      price: 4,
     },
   ],
   combos: [
@@ -124,6 +119,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "combo-1-eddy" },
       name: "1 Slider and Fries",
       desc: "One slider and a side of fries. A slider is two smashed patties on two slices of cheese, buttered Martin’s roll.",
+      price: 12.49,
       takesToppings: true,
     },
     {
@@ -133,6 +129,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "combo-2-eddy" },
       name: "2 Sliders and Fries",
       desc: "Two sliders and a side of fries. The order most people are actually here for.",
+      price: 17.49,
       signature: true,
       takesToppings: true,
     },
@@ -143,6 +140,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "2-triples-and-fries-eddy" },
       name: "2 Triples and Fries",
       desc: "Two triples (three patties, three slices of cheese each) and a side of fries.",
+      price: 19.49,
       takesToppings: true,
     },
     {
@@ -151,6 +149,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "2-grilled-cheeses-and-fries",
       name: "2 Grilled Cheeses and Fries",
       desc: "Two grilled cheeses with a side of fries.",
+      price: 11.69,
     },
   ],
   fries: [
@@ -160,6 +159,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "straight-cut-fries",
       name: "Straight-Cut Fries",
       desc: "A side of fries.",
+      price: 4.49,
     },
     {
       id: "cheese-fries",
@@ -167,6 +167,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "cheese-fries",
       name: "Cheese Fries",
       desc: "Melted cheese over a side of fries.",
+      price: 5.99,
     },
     {
       id: "loaded-fries",
@@ -174,6 +175,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "loaded-fries",
       name: "Loaded Fries",
       desc: "Melted cheese, Chris N Eddy’s sauce and grilled onions over the fries.",
+      price: 6.45,
     },
     {
       id: "side-of-yellow-chilies",
@@ -181,6 +183,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "yellow-chilies",
       name: "Side of Yellow Chilies",
       desc: "2–3 yellow chilies in a 2oz cup.",
+      price: 1,
     },
     {
       id: "extra-chris-n-eddy-s-sauce",
@@ -188,6 +191,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "chris-n-eddy-s-sauce",
       name: "Extra Chris N Eddy's Sauce",
       desc: "The signature sauce, in a 4oz cup.",
+      price: 0.75,
     },
   ],
   secret: [
@@ -198,6 +202,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "the-quad-eddy" },
       name: "The Quad",
       desc: "Four smashed patties on four slices of cheese, one roll. Exactly what it says.",
+      price: 11.28,
       signature: true,
       takesToppings: true,
     },
@@ -207,6 +212,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "triple-pack-eddy",
       name: "The Triple Pack",
       desc: "Three doubles with a side of fries.",
+      price: 35,
       takesToppings: true,
     },
     {
@@ -215,6 +221,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "family-box-eddy",
       name: "The Family Box",
       desc: "Four doubles with two sides of fries.",
+      price: 48,
       takesToppings: true,
     },
     {
@@ -224,6 +231,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       wayPhotos: { eddy: "reverse-bun-eddy" },
       name: "The Reverse Bun",
       desc: "The Slider, but the toasted buns go on upside down.",
+      price: 7.92,
       takesToppings: true,
     },
     {
@@ -232,6 +240,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "6cff1a91-e6d5-4bad-adc6-e62bc26f19cf",
       name: "Chris N Eddy's Ball-Cap (Limited Run)",
       desc: "Limited quantity. One size fits all.",
+      price: 48,
       isMerch: true,
     },
   ],
@@ -242,6 +251,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "strawberry-shake",
       name: "Strawberry Shake (20 oz cup)",
       desc: "20oz. A quiet legend.",
+      price: 4.49,
     },
     {
       id: "chocolate-shake-20-oz-cup",
@@ -249,6 +259,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "chocolate-shake",
       name: "Chocolate Shake (20 oz cup)",
       desc: "20oz. Rich.",
+      price: 4.49,
     },
     {
       id: "vanilla-shake-20-oz-cup",
@@ -256,6 +267,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "vanilla-shake",
       name: "Vanilla Shake (20 oz cup)",
       desc: "20oz. Classic.",
+      price: 4.49,
     },
     {
       id: "coca-cola-20-oz-cup",
@@ -263,6 +275,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "coca-cola",
       name: "Coca Cola (20 oz cup)",
       desc: "",
+      price: 2.99,
     },
     {
       id: "diet-coke-20-oz-cup",
@@ -270,6 +283,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "diet-coke",
       name: "Diet Coke (20 oz cup)",
       desc: "",
+      price: 2.99,
     },
     {
       id: "coke-zero-20-oz-cup",
@@ -277,6 +291,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "diet-coke",
       name: "Coke Zero (20 oz cup)",
       desc: "",
+      price: 2.99,
     },
     {
       id: "sprite-20-oz-cup",
@@ -284,6 +299,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "sprite",
       name: "Sprite (20 oz cup)",
       desc: "",
+      price: 2.99,
     },
     {
       id: "orange-fanta-20-oz-cup",
@@ -291,6 +307,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "orange-fanta",
       name: "Orange Fanta (20 oz cup)",
       desc: "",
+      price: 2.99,
     },
     {
       id: "hi-c-20-oz-cup",
@@ -298,6 +315,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "hi-c",
       name: "Hi-C (20 oz cup)",
       desc: "",
+      price: 2.99,
     },
     {
       id: "minute-maid-20-oz-cup",
@@ -305,6 +323,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "minute-maid",
       name: "Minute Maid (20 oz cup)",
       desc: "",
+      price: 2.99,
     },
     {
       id: "mexican-sprite-500ml",
@@ -312,6 +331,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "mexican-sprite",
       name: "Mexican Sprite 500ml",
       desc: "",
+      price: 4.2,
     },
     {
       id: "mexican-fanta-500ml",
@@ -319,6 +339,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "mexican-fanta",
       name: "Mexican Fanta 500ml",
       desc: "",
+      price: 4.2,
     },
     {
       id: "mexican-coke-500ml",
@@ -326,6 +347,7 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "mexican-coke",
       name: "Mexican Coke 500ml",
       desc: "",
+      price: 4.2,
     },
     {
       id: "bottle-of-water",
@@ -333,17 +355,10 @@ const rows: Record<MenuCategoryKey, Omit<MenuItem, "price">[]> = {
       photo: "water-bottle",
       name: "Bottle of Water",
       desc: "",
+      price: 2.85,
     },
   ],
 };
-
-/** The menu, each row carrying Otter's price. */
-export const menu = Object.fromEntries(
-  Object.entries(rows).map(([key, items]) => [
-    key,
-    items.map((item) => ({ ...item, price: priceOf("items", item.id) })),
-  ]),
-) as Record<MenuCategoryKey, MenuItem[]>;
 
 /** Every item, flat — for lookups and the sitemap-style sweeps. */
 export const allItems: MenuItem[] = Object.values(menu).flat();
@@ -403,16 +418,11 @@ export const toppings = [
   { id: "pickles", name: "Pickles" },
 ] as const;
 
-/** Paid modifiers, with the prices Otter charges. */
+/** Paid modifiers, with the prices Otter charges, written by the price sync too. */
 export const extras = [
-  { id: "extra-cheese", name: "Extra Cheese", price: priceOf("extras", "extra-cheese") },
-  { id: "halal", name: "Make it Halal", price: priceOf("extras", "halal") },
+  { name: "Extra Cheese", price: 1 },
+  { name: "Make it Halal", price: 2 },
 ] as const;
-
-/** One extra's price, for the sentences that quote it. */
-export function extraPrice(id: (typeof extras)[number]["id"]): number {
-  return priceOf("extras", id);
-}
 
 /**
  * The two prices the site quotes outside the menu itself — in the hero, in
